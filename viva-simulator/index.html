@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Viva &amp; Oral Exam Simulator</title>
+  <meta
+    name="description"
+    content="Practice five progressive oral exam questions per subject with instant rubric-based feedback and model viva answers."
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#home" class="brand" id="brand-home">
+        <span class="brand-mark" aria-hidden="true">🎓</span>
+        <span class="brand-text">
+          <strong>VivaSim</strong>
+          <small>Oral Exam Simulator</small>
+        </span>
+      </a>
+      <button
+        type="button"
+        class="btn btn-ghost btn-icon"
+        id="theme-toggle"
+        aria-label="Toggle color theme"
+        title="Toggle light/dark theme"
+      >
+        <span id="theme-icon" aria-hidden="true">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- VIEW 1: SUBJECT PICKER -->
+    <section id="view-home" class="view">
+      <div class="hero">
+        <p class="eyebrow">5-Stage Progressive Oral Exam</p>
+        <h1>Sharpen your viva answers under realistic examiner prompts.</h1>
+        <p class="hero-sub">
+          Pick a subject below. You will face five progressive questions—from core definitions to
+          system-level synthesis—with instant concept feedback on every typed answer.
+        </p>
+
+        <ol class="arc-pills" aria-label="Five progressive exam stages">
+          <li><span>1</span> Foundations</li>
+          <li><span>2</span> Mechanism</li>
+          <li><span>3</span> Analysis</li>
+          <li><span>4</span> Edge Cases</li>
+          <li><span>5</span> Synthesis</li>
+        </ol>
+      </div>
+
+      <section aria-labelledby="subjects-heading">
+        <div class="section-head">
+          <h2 id="subjects-heading">Choose a Subject</h2>
+          <p class="muted">5 questions · ~8 minutes per viva</p>
+        </div>
+        <div id="subject-grid" class="subject-grid"></div>
+      </section>
+    </section>
+
+    <!-- VIEW 2: ACTIVE VIVA EXAM -->
+    <section id="view-exam" class="view" hidden>
+      <div class="exam-header">
+        <div>
+          <p class="exam-subject-label" id="exam-subject-name"></p>
+          <div class="step-dots" id="step-dots" aria-label="Question progress"></div>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btn-exit-exam">
+          ← Change Subject
+        </button>
+      </div>
+
+      <div class="progress-wrap">
+        <progress id="exam-progress" max="5" value="1"></progress>
+        <span class="progress-text" id="exam-progress-text">Question 1 of 5</span>
+      </div>
+
+      <article class="card question-card">
+        <div class="question-meta">
+          <span class="stage-badge" id="question-stage-badge">Stage 1 · Foundations</span>
+        </div>
+        <h2 class="question-title" id="question-text"></h2>
+
+        <details class="hint-box" id="hint-box">
+          <summary>Need a subtle examiner nudge?</summary>
+          <p id="question-hint"></p>
+        </details>
+      </article>
+
+      <form id="answer-form" class="card answer-card" novalidate>
+        <div class="answer-label-row">
+          <label for="answer-input" class="answer-label">Your Oral Response</label>
+          <span class="word-counter" id="word-counter">0 words</span>
+        </div>
+        <textarea
+          id="answer-input"
+          name="answer"
+          rows="5"
+          placeholder="Explain your answer clearly as if speaking to an examiner—cover the core mechanism, key terms, and why it matters..."
+          required
+        ></textarea>
+        <p class="input-error" id="input-error" role="alert" hidden>
+          Please type at least a short explanation before submitting.
+        </p>
+
+        <div class="answer-actions">
+          <div class="answer-actions-left">
+            <button
+              type="button"
+              class="btn btn-ghost"
+              id="btn-dictate"
+              hidden
+              title="Dictate answer using microphone"
+            >
+              🎙️ Dictate
+            </button>
+            <span class="shortcut-hint">Tip: Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to submit</span>
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-submit-answer">
+            Submit Answer
+          </button>
+        </div>
+      </form>
+
+      <section
+        id="feedback-panel"
+        class="card feedback-card"
+        aria-live="polite"
+        hidden
+      >
+        <div class="feedback-top">
+          <div class="score-pill-group">
+            <span class="score-badge" id="feedback-score-badge">0%</span>
+            <div>
+              <p class="feedback-tier" id="feedback-tier"></p>
+              <p class="feedback-remark" id="feedback-remark"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-warning" id="feedback-misconception" hidden>
+          <strong>⚠️ Misconception Check:</strong>
+          <span id="feedback-misconception-text"></span>
+        </div>
+
+        <div class="alert alert-info" id="feedback-articulation" hidden>
+          <strong>💡 Oral Tip:</strong>
+          <span id="feedback-articulation-text"></span>
+        </div>
+
+        <div class="concepts-grid">
+          <div class="concept-col">
+            <h3>Covered Concepts</h3>
+            <ul class="concept-list covered" id="covered-list"></ul>
+          </div>
+          <div class="concept-col">
+            <h3>Missed Key Points</h3>
+            <ul class="concept-list missed" id="missed-list"></ul>
+          </div>
+        </div>
+
+        <div class="model-answer-box">
+          <h3>Model Oral Answer</h3>
+          <p id="model-answer-text"></p>
+        </div>
+
+        <div class="feedback-footer">
+          <button type="button" class="btn btn-primary" id="btn-next-question">
+            Next Question →
+          </button>
+        </div>
+      </section>
+    </section>
+
+    <!-- VIEW 3: FINAL SUMMARY -->
+    <section id="view-summary" class="view" hidden>
+      <div class="card summary-hero">
+        <p class="eyebrow" id="summary-subject-label"></p>
+        <div class="summary-score-row">
+          <div class="summary-score-circle">
+            <span id="summary-avg-score">0%</span>
+          </div>
+          <div>
+            <h1 id="summary-grade-title"></h1>
+            <p class="summary-grade-desc" id="summary-grade-desc"></p>
+          </div>
+        </div>
+
+        <div class="summary-actions">
+          <button type="button" class="btn btn-primary" id="btn-retake">
+            Retake This Subject
+          </button>
+          <button type="button" class="btn btn-secondary" id="btn-choose-another">
+            Choose Another Subject
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-copy-transcript">
+            📋 Copy Transcript
+          </button>
+        </div>
+        <p class="copy-status" id="copy-status" aria-live="polite"></p>
+      </div>
+
+      <section aria-labelledby="breakdown-heading" class="breakdown-section">
+        <h2 id="breakdown-heading">5-Stage Performance Breakdown</h2>
+        <div id="breakdown-list" class="breakdown-list"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>VivaSim · Progressive 5-Question Oral Exam Practice</p>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
